@@ -8,15 +8,15 @@ Try the deployed Customer Churn Prediction dashboard:
 
 The application predicts customer churn probability using a trained Machine Learning model and displays the customer's churn risk.
 
-📸 Project Screenshots
+##📸 Project Screenshots
 
-Customer Churn Analytics Dashboard
+### Customer Churn Analytics Dashboard
 
-"Dashboard" (screenshots/dashboard.png)
+![Dashboard](screenshots/dashboard.png)
 
-Customer Churn Prediction Result
+### Customer Churn Prediction Result
 
-"Prediction Result" (screenshots/prediction_result.png)
+![Prediction Result](screenshots/prediction_result.png)
 
 A Machine Learning project that predicts whether a telecom customer is likely to leave a company (churn) using customer information and service details.
 

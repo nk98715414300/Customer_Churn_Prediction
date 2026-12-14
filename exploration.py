@@ -13,7 +13,7 @@ from xgboost import XGBClassifier
 from sklearn.pipeline import Pipeline
 
 df = pd.read_csv("data/WA_Fn-UseC_-Telco-Customer-Churn.csv")
-
+print("Duplicate Rows:", df.duplicated().sum())
 print("First 5 rows:")
 print(df.head())
 
@@ -155,8 +155,11 @@ numerical_features = X.select_dtypes(
     include="number"
 ).columns
 
-# Split dataset before fitting preprocessing
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+# First split: 80% training pool, 20% final test
+X_train_pool, X_test, y_train_pool, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+
+# Second split: 75% of training pool for training, 25% for validation
+X_train, X_val, y_train, y_val = train_test_split(X_train_pool, y_train_pool, test_size=0.25, random_state=42, stratify=y_train_pool)
 
 # Create preprocessing transformer
 preprocessor = ColumnTransformer(
@@ -169,6 +172,8 @@ preprocessor = ColumnTransformer(
 
 # Fit only on training data
 X_train_processed = preprocessor.fit_transform(X_train)
+
+X_val_processed = preprocessor.transform(X_val)
 
 # Transform test data without fitting again
 X_test_processed = preprocessor.transform(X_test)
@@ -284,10 +289,10 @@ print("\nConfusion matrix:\n", confusion_matrix(y_test, xgb_balanced_pred))
 print("\nClassification Report:\n", classification_report(y_test, xgb_balanced_pred, digits=3))
 
 # Get probability of class 1 (Churn)
-xgb_prob = xgb_balanced.predict_proba(X_test_processed)[:, 1]
+xgb_val_prob = xgb_balanced.predict_proba(X_val_processed)[:, 1]
 
 # Calculate ROC-AUC
-auc_score = roc_auc_score(y_test, xgb_prob)
+auc_score = roc_auc_score(y_val, xgb_val_prob)
 
 print("Balanced XGBoost ROC-AUC:", auc_score)
 
@@ -305,10 +310,10 @@ for name, mode in models.items():
 
     print(name, "ROC-AUC:", round(auc, 4))
 
-pr_auc = average_precision_score(y_test, xgb_prob)
+pr_auc = average_precision_score(y_val, xgb_val_prob)
 print("Balanced XGBoost PR-AUC:", pr_auc)
 
-precision, recall, thresholds = precision_recall_curve(y_test, xgb_prob)
+precision, recall, thresholds = precision_recall_curve(y_val, xgb_val_prob)
 
 for i in range(0, len(thresholds), 100):
     print("Thresholds:", round(thresholds[i], 2), "Precision:", round(precision[i], 3), "Recall:", round(recall[i], 3))
@@ -325,13 +330,16 @@ print("Recall:", recall[best_index])
 
 best_thresholds = thresholds[best_index]
 
-tuned_predictions = (
-    xgb_prob >= best_thresholds
-).astype(int)
+# Final evaluation on untouched test data
+xgb_test_prob = xgb_balanced.predict_proba(X_test_processed)[:, 1]
 
-print("Accuracy:", accuracy_score(y_test, tuned_predictions))
-print("\nConfusion matrix:", confusion_matrix(y_test, tuned_predictions))
-print("\nClassification Report:", classification_report(y_test,  tuned_predictions))
+y_test_pred = (xgb_test_prob >= best_thresholds).astype(int)
+
+print("\nFinal Test Evaluation")
+print("Threshold:", best_thresholds)
+print("Accuracy:", accuracy_score(y_test, y_test_pred))
+print("\nConfusion matrix:", confusion_matrix(y_test, y_test_pred))
+print("\nClassification Report:", classification_report(y_test,  y_test_pred))
 
 churn_pipeline = Pipeline([
     ("preprocessor", preprocessor),
@@ -345,7 +353,7 @@ print("Complete pipeline tained successfully!")
 
 model_data = {
     "model": churn_pipeline,
-    "thresholds": 0.5495153
+    "thresholds": best_thresholds
 }
 
 joblib.dump(model_data, "customer_churn_model.pkl")

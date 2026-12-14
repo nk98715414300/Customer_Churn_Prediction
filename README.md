@@ -80,7 +80,7 @@ F1-score (Churn)| 62.9%
 ROC-AUC| 84.69%
 PR-AUC| 66.31%
 
-An additional threshold experiment produced an F1-score of approximately 63.8%. The threshold was selected using the test set, so this result is exploratory and should be independently validated before production use.
+The decision threshold was selected using validation data to optimize the F1-score. The selected threshold was then evaluated on the separate test set.
 
 Streamlit Dashboard
 

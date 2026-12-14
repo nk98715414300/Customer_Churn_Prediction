@@ -1,5 +1,13 @@
 Customer Churn Prediction
 
+🚀 Live Demo
+
+Try the deployed Customer Churn Prediction dashboard:
+
+"Open Customer Churn Prediction App" (https://customerchurnprediction-uhqc5scprwblp84xsztufa.streamlit.app/)
+
+The application predicts customer churn probability using a trained Machine Learning model and displays the customer's churn risk.
+
 A Machine Learning project that predicts whether a telecom customer is likely to leave a company (churn) using customer information and service details.
 
 The project includes data analysis, preprocessing, model training, evaluation, and an interactive Streamlit dashboard.

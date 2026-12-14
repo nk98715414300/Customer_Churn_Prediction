@@ -76,9 +76,13 @@ The following models were trained and compared:
 
 Balanced XGBoost was selected based on its evaluation results and ability to identify churn customers.
 
-Model Evaluation
+## Model Evaluation
 
-Evaluation metrics included:
+The model was evaluated using an independent test dataset containing 1,409 customers.
+
+The classification threshold was selected using validation data to optimize the F1-score and applied to the untouched test dataset.
+
+Evaluation metrics include:
 
 - Accuracy
 - Precision
@@ -88,17 +92,30 @@ Evaluation metrics included:
 - ROC-AUC
 - PR-AUC
 
-Balanced XGBoost Results
+### Balanced XGBoost -- Final Test Results
 
-Metric| Result
-Accuracy (default threshold)| 75.30%
-Precision (Churn)| 52.3%
-Recall (Churn)| 78.9%
-F1-score (Churn)| 62.9%
-ROC-AUC| 84.69%
-PR-AUC| 66.31%
+| Metric | Result |
+| ---|---:|
+| Accuracy | 78.07% |
+| Classification Threshold | 0.6073 |
 
-The decision threshold was selected using validation data to optimize the F1-score. The selected threshold was then evaluated on the separate test set.
+### Classification Report
+
+| Metric | Stay (0) | Churn (1) |
+|---|---:|---:|
+| Precision | 0.88 | 0.57 |
+| Recall | 0.82 | 0.68 |
+| F1-score | 0.85 | 0.62 |
+
+### Confusion Matrix
+
+| | Predicted Stay | Predicted Churn
+|
+|---|---:|---:|
+| Actual Stay | 844 | 191 |
+| Actual Churn | 118 | 256 |
+
+**Note:** ROC-AUC and PR-AUC are not included here because their final test-set values have not yet been verified.
 
 Streamlit Dashboard
 
